@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Team Game of Thrones - Site Complet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Open+Sans:wght@300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-bg: #0b0e11;
+            --card-bg: #161b22;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Open Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* En-tête avec image de fond */
+        header {
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), 
+                        url('entete.png'); /* Photo GoT */
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5rem;
+            color: var(--gold);
+            margin: 0;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.8);
+        }
+
+        .subtitle {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            letter-spacing: 5px;
+            margin-top: 10px;
+            color: #bdc3c7;
+        }
+
+        /* Navigation rapide */
+        nav {
+            background: #000;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        nav a {
+            color: var(--gold);
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        nav a:hover { color: white; }
+
+        /* Conteneur des sections */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        section {
+            margin-bottom: 80px;
+            padding-top: 60px; /* Compensation pour la nav collée */
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        /* Style des Iframes (les intégrations) */
+        .viz-frame {
+            width: 100%;
+            height: 700px; /* Hauteur par défaut pour les graphiques */
+            border: 2px solid #333;
+            border-radius: 8px;
+            background-color: white; /* Pour les graphiques D3 qui ont un fond blanc */
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: #000;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>La Team Game of Thrones, présenté par DURECU Enola - KWAK Eunji - TOUNKARA Djeneba - SECK Daouda</h1>
+        <div class="subtitle">Winter is Coming</div>
+    </header>
+
+    <nav>
+        <a href="#carte">Carte</a> |
+        <a href="#emblemes">Emblèmes</a> |
+        <a href="#relations">Relations</a> |
+        <a href="#dragons">Dragons</a> |
+        <a href="#chronologie">Chronologie</a> |
+        <a href="#notes">Notes</a> |
+        <a href="#top-ep">Top Épisodes</a> |
+        <a href="#audience">Audience</a> |
+        <a href="#persos">Top/Flop Persos</a> |
+        <a href="#prix">Prix</a> |
+        <a href="#fashion">Fashion Week</a> |
+        <a href="#nuage">Nuage de Mots</a>
+    </nav>
+
+    <div class="container">
+
+        <section id="carte">
+            <h2>La carte de Westeros</h2>
+            <iframe src="cartewesteros.html" class="viz-frame" style="height: 850px;"></iframe>
+        </section>
+
+        <section id="emblemes">
+            <h2>Les emblèmes des maisons</h2>
+            <iframe src="emblememaison.html" class="viz-frame"></iframe>
+        </section>
+
+        <section id="relations">
+            <h2>Les relations entre les personnages</h2>
+            <iframe src="relationsperso.html" class="viz-frame" style="height: 800px;"></iframe>
+        </section>
+
+        <section id="dragons">
+            <h2>Présentation des dragons de Daenerys</h2>
+            <iframe src="dragons.html" class="viz-frame"></iframe>
+        </section>
+
+        <section id="chronologie">
+            <h2>Chronologie de sortie des saisons</h2>
+            <iframe src="sortiesaisons.html" class="viz-frame" style="height: 500px;"></iframe>
+        </section>
+
+        <section id="notes">
+            <h2>Notes des saisons</h2>
+            <iframe src="notessaisons.html" class="viz-frame"></iframe>
+        </section>
+
+        <section id="top-ep">
+            <h2>Top 10 des meilleurs épisodes</h2>
+            <iframe src="notesep.html" class="viz-frame" style="height: 600px;"></iframe>
+        </section>
+
+        <section id="audience">
+            <h2>Audience par pays</h2>
+            <iframe src="cartemondeaudience.html" class="viz-frame"></iframe>
+        </section>
+
+        <section id="persos">
+            <h2>Meilleurs et Pires personnages</h2>
+            <iframe src="audienceperso.html" class="viz-frame"></iframe>
+        </section>
+
+        <section id="prix">
+            <h2>Prix gagnés par saison</h2>
+            <iframe src="prixgagnes.html" class="viz-frame"></iframe>
+        </section>
+
+        <section id="fashion">
+            <h2>La Fashion Week de Westeros</h2>
+            <iframe src="fashionweek.html" class="viz-frame" style="height: 90vh;"></iframe>
+        </section>
+
+        <section id="nuage">
+            <h2>Nuage de mots - Tome 1</h2>
+            <iframe src="nuagemots.html" class="viz-frame"></iframe>
+        </section>
+
+    </div>
+
+    <footer>
+        &copy; 2026 - Projet Game of Thrones - Réalisé par la Team DURECU Enola (24010140) ; KWAK Eunji (24003096) ; TOUNKARA Djeneba (24007692) ; SECK Daouda (23008651)
+    </footer>
+
+</body>
+</html>

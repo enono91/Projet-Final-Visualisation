@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Prix Gagnés - GOT</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+   
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            padding: 30px;
+        }
+        .container {
+            background: white;
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; }
+       
+        /* La zone du graphique */
+        #mon-graphique {
+            width: 100%;
+            height: 500px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Récompenses de Game of Thrones</h1>
+        <p>Nombre d'Emmy Awards gagnés par saison (Total : 59 prix)</p>
+       
+        <div id="mon-graphique"></div>
+    </div>
+
+    <script type="text/javascript">
+        // 1. On charge le module "corechart" (pour les barres, camemberts, etc.)
+        google.charts.load('current', {'packages':['corechart']});
+       
+        // 2. On lance le dessin
+        google.charts.setOnLoadCallback(dessinerGraphique);
+
+        function dessinerGraphique() {
+            // --- TES DONNÉES SONT ICI ---
+            // Format : ['Nom de la barre', Nombre, Couleur]
+            // J'ai mis les vrais chiffres des Emmy Awards gagnés par saison
+            var data = google.visualization.arrayToDataTable([
+                ['Saison', 'Prix Gagnés', { role: 'style' }],
+                ['Saison 1', 2, 'gold'],   // 'gold' veut dire couleur Or
+                ['Saison 2', 6, 'gold'],
+                ['Saison 3', 2, 'gold'],
+                ['Saison 4', 4, 'gold'],
+                ['Saison 5', 12, '#b8860b'], // Une couleur or plus foncé pour le record
+                ['Saison 6', 12, '#b8860b'],
+                ['Saison 7', 4, 'gold'],
+                ['Saison 8', 12, '#b8860b']
+            ]);
+
+            // --- LE STYLE DU GRAPHIQUE ---
+            var options = {
+                title: 'Nombre de trophées par Saison',
+                hAxis: {title: 'Les Saisons'}, // Texte en bas
+                vAxis: {title: 'Nombre de Prix'}, // Texte à gauche
+                legend: { position: 'none' }, // On cache la légende car c'est évident
+                backgroundColor: 'white'
+            };
+
+            // On dessine un "ColumnChart" (Graphique en colonnes)
+            var chart = new google.visualization.ColumnChart(document.getElementById('mon-graphique'));
+            chart.draw(data, options);
+        }
+    </script>
+</body>
+</html>

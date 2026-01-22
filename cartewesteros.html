@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Interactive de Westeros</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body { margin: 0; padding: 0; background-color: #0b0e11; font-family: 'Cinzel', serif; }
+        #map { height: 100vh; width: 100vw; background: #0b0e11; }
+        
+        /* Style des Popups */
+        .leaflet-popup-content-wrapper {
+            background: #161b22;
+            color: #d4af37;
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+        }
+        .leaflet-popup-tip { background: #d4af37; }
+        
+        .house-crest {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+            background-color: white;
+        }
+        
+        h2 { margin: 0 0 5px 0; font-size: 18px; text-transform: uppercase; }
+        p { margin: 0; color: #ccc; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // 1. Initialisation de la carte (coordonnées arbitraires pour une image)
+        const map = L.map('map', {
+            crs: L.CRS.Simple, // Utilise un système de coordonnées simple (pixels)
+            minZoom: -1,
+            maxZoom: 2
+        });
+
+        // 2. Définition des dimensions de la carte
+        const bounds = [[0, 0], [1000, 800]]; // Taille de l'image de fond
+        
+        // REMPLACEZ CETTE URL par une image HD de la carte de Westeros
+        const westerosMapUrl = 'cartexeste.jpg';
+        
+        L.imageOverlay(westerosMapUrl, bounds).addTo(map);
+        map.fitBounds(bounds);
+
+        // 3. Données des Maisons (Coordonnées [Y, X] sur l'image)
+        const houses = [
+            {
+                name: "Maison Stark",
+                region: "Le Nord",
+                seat: "Winterfell",
+                coords: [750, 400],
+                crest: "stark.png"
+            },
+            {
+                name: "Maison Lannister",
+                region: "Les Terres de l'Ouest",
+                seat: "Castral Roc",
+                coords: [450, 250],
+                crest: "lannistermaison.png"
+            },
+            {
+                name: "Maison Arryn",
+                region: "Le Val",
+                seat: "Les Eyrié",
+                coords: [550, 550],
+                crest: "arryn.png"
+            },
+            {
+                name: "Maison Baratheon",
+                region: "Terres de l'Orage",
+                seat: "Accalmie",
+                coords: [350, 500],
+                crest: "baratheon.png"
+            },
+            {
+                name: "Maison Martell",
+                region: "Dorne",
+                seat: "Lancehélion",
+                coords: [150, 450],
+                crest: "martell.png"
+            },
+            {
+                name: "Garde de Nuit",
+                region: "Le Mur",
+                seat: "Château Noir",
+                coords: [900, 450],
+                crest: "gardedenuit.png"
+            }
+        ];
+
+        // 4. Ajout des marqueurs (Emblèmes)
+        houses.forEach(house => {
+            const icon = L.divIcon({
+                html: `<img src="${house.crest}" class="house-crest" alt="${house.name}">`,
+                className: '',
+                iconSize: [50, 50],
+                iconAnchor: [25, 25]
+            });
+
+            const marker = L.marker(house.coords, { icon: icon }).addTo(map);
+            
+            marker.bindPopup(`
+                <div style="text-align:center">
+                    <h2>${house.name}</h2>
+                    <p><b>Siège :</b> ${house.seat}</p>
+                    <p><b>Région :</b> ${house.region}</p>
+                </div>
+            `);
+        });
+
+        // Debug : Permet de trouver les coordonnées en cliquant sur la carte
+        map.on('click', function(e) {
+            console.log("Coordonnées cliquées : [" + e.latlng.lat + ", " + e.latlng.lng + "]");
+        });
+
+    </script>
+</body>
+</html>

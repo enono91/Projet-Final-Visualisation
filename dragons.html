@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Dragons de Daenerys</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Open+Sans:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #0c0c0c;
+            color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Game_of_Thrones_title_card.jpg/1280px-Game_of_Thrones_title_card.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Overlay sombre pour la lisibilité */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5em;
+            color: #d4af37;
+            text-shadow: 2px 2px 15px rgba(0, 0, 0, 1);
+            margin-bottom: 60px;
+            letter-spacing: 4px;
+        }
+
+        #bubbles-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+        }
+
+        .dragon-bubble {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid #d4af37;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .dragon-bubble:hover {
+            transform: scale(1.15);
+            border-color: #f5e6a0;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.8);
+        }
+
+        /* Noms sous les bulles */
+        .dragon-name {
+            margin-top: 15px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.4em;
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        /* La Carte Info (Popup) */
+        .info-card {
+            position: fixed; /* Fixé par rapport à l'écran pour éviter d'être coupé */
+            visibility: hidden;
+            opacity: 0;
+            width: 320px;
+            background: rgba(15, 15, 15, 0.98);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            z-index: 1000;
+            text-align: center;
+            pointer-events: none; /* L'info-card ne doit pas bloquer la souris */
+            transform: translateY(20px);
+            transition: all 0.3s ease-out;
+        }
+
+        .info-card img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+        }
+
+        .info-card h2 {
+            font-family: 'Cinzel', serif;
+            color: #f5e6a0;
+            margin: 0 0 10px 0;
+            font-size: 1.6em;
+        }
+
+        .info-card p {
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #ccc;
+            margin: 0;
+        }
+
+        .trait {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #d4af37;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="content">
+        <h1>Les Trois Dragons de Daenerys</h1>
+
+        <div id="bubbles-container">
+            <div class="dragon-item">
+                <div class="dragon-bubble" 
+                     style="background-image: url('drogonmini.jpg');"
+                     data-target="info-drogon"></div>
+                <div class="dragon-name">Drogon</div>
+            </div>
+
+            <div class="dragon-item">
+                <div class="dragon-bubble" 
+                     style="background-image: url('Rhaegalmini.jpg');"
+                     data-target="info-rhaegal"></div>
+                <div class="dragon-name">Rhaegal</div>
+            </div>
+
+            <div class="dragon-item">
+                <div class="dragon-bubble" 
+                     style="background-image: url('viserionmini.jpg');"
+                     data-target="info-viserion"></div>
+                <div class="dragon-name">Viserion</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="info-drogon" class="info-card">
+        <img src="drogonmini.jpg">
+        <h2>Drogon</h2>
+        <p>Le plus grand et le plus agressif. Nommé d'après Khal Drogo, il est la monture principale de Daenerys.</p>
+        <span class="trait">"Le plus sauvage des trois."</span>
+    </div>
+
+    <div id="info-rhaegal" class="info-card">
+        <img src="rhaegalgrand.jpg">
+        <h2>Rhaegal</h2>
+        <p>Aux écailles vertes et bronze, nommé d'après Rhaegar Targaryen. Il a été monté par Jon Snow.</p>
+        <span class="trait">"Le dragon émeraude."</span>
+    </div>
+
+    <div id="info-viserion" class="info-card">
+        <img src="viseriongrand.jpg">
+        <h2>Viserion</h2>
+        <p>Aux écailles crème et or. Capturé par le Roi de la Nuit, il est devenu un dragon de glace spectral.</p>
+        <span class="trait">"Pris par les ténèbres."</span>
+    </div>
+
+    <script>
+        const bubbles = document.querySelectorAll('.dragon-bubble');
+        const cards = document.querySelectorAll('.info-card');
+
+        bubbles.forEach(bubble => {
+            const cardId = bubble.getAttribute('data-target');
+            const card = document.getElementById(cardId);
+
+            bubble.addEventListener('mouseenter', (e) => {
+                const rect = bubble.getBoundingClientRect();
+                
+                // Positionner la carte au dessus de la bulle
+                card.style.left = (rect.left + rect.width / 2 - 160) + 'px';
+                card.style.top = (rect.top - card.offsetHeight - 30) + 'px';
+                
+                card.style.visibility = 'visible';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            });
+
+            bubble.addEventListener('mouseleave', () => {
+                card.style.visibility = 'hidden';
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+            });
+        });
+    </script>
+</body>
+</html>

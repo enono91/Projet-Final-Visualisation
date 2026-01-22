@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+Created using JS Bin
+http://jsbin.com
+
+Copyright (c) 2026 by anonymous (http://jsbin.com/xukeliqone/1/edit)
+
+Released under the MIT license: http://jsbin.mit-license.org
+-->
+<meta name="robots" content="noindex">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game of Thrones Timeline</title>
+
+    <link rel="stylesheet" href="https://cdn.knightlab.com/libs/timeline3/latest/css/timeline.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        
+        /* 타임라인 컨테이너 */
+        #timeline-embed { width: 100%; height: 600px; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+        /* 이미지 스타일 강제 조정 (꽉 차게 보이기) */
+        .tl-media-content-container img {
+            object-fit: contain !important;
+            max-height: 100% !important;
+        }
+        /* 하단 마커(네모칸) 이미지 */
+        .tl-timemarker-media-container img {
+            object-fit: cover !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Timeline: Game of Thrones (Seasons)</h2>
+    <div id="timeline-embed"></div>
+
+    <script src="https://cdn.knightlab.com/libs/timeline3/latest/js/timeline.js"></script>
+
+    <script>
+        // ✅ [가장 중요한 부분] 엑셀 내용을 복사해서 아래 백틱(``) 안에 붙여넣으세요.
+        // 첫 줄(헤더)은 캡처해주신 엑셀 파일의 컬럼명과 정확히 일치해야 합니다.
+        // 데이터는 쉼표(,)로 구분되어야 합니다. (엑셀 -> 다른 이름으로 저장 -> CSV UTF-8로 저장 후 메모장으로 열어서 복사 추천)
+        
+        const csvRawData = `start_time,end_time,Game_of_ThronesLabel,image
+2011-04-17T00:00:00Z,2011-06-19T00:00:00Z,"Game of Thrones, season 1",https://upload.wikimedia.org/wikipedia/en/e/e8/Game_of_Thrones_Season_1.jpg
+2012-04-01T00:00:00Z,2012-06-03T00:00:00Z,"Game of Thrones, season 2",https://upload.wikimedia.org/wikipedia/en/c/c2/Game_of_Thrones_Season_2.jpg
+2013-03-31T00:00:00Z,2013-06-09T00:00:00Z,"Game of Thrones, season 3",https://upload.wikimedia.org/wikipedia/en/1/1d/Game_of_Thrones_Season_3.jpg
+2014-04-06T00:00:00Z,2014-06-15T00:00:00Z,"Game of Thrones, season 4",https://upload.wikimedia.org/wikipedia/en/8/80/Game_of_Thrones_Season_4.jpg
+2015-04-12T00:00:00Z,2015-06-14T00:00:00Z,"Game of Thrones, season 5",https://upload.wikimedia.org/wikipedia/en/5/59/Game_of_Thrones_Season_5.png
+2016-04-24T00:00:00Z,2016-06-26T00:00:00Z,"Game of Thrones, season 6",https://upload.wikimedia.org/wikipedia/en/d/d1/Game_of_Thrones_Season_6.jpeg
+2017-07-16T00:00:00Z,2017-08-27T00:00:00Z,"Game of Thrones, season 7",https://upload.wikimedia.org/wikipedia/en/9/92/Game_of_Thrones_Season_7.png
+2019-04-14T00:00:00Z,2019-05-19T00:00:00Z,"Game of Thrones, season 8",https://upload.wikimedia.org/wikipedia/en/e/e0/Game_of_Thrones_Season_8.png`;
+
+        // --- 여기서부터는 수정할 필요가 없습니다 ---
+
+        // 1. 날짜 포맷 변환 함수 (ISO 8601 -> TimelineJS Object)
+        function parseDate(isoString) {
+            if (!isoString) return null;
+            const d = new Date(isoString);
+            if (isNaN(d.getTime())) return null;
+            return {
+                year: d.getUTCFullYear(),
+                month: d.getUTCMonth() + 1,
+                day: d.getUTCDate()
+            };
+        }
+
+        // 2. CSV 텍스트 파싱 및 이벤트 생성
+        Papa.parse(csvRawData, {
+            header: true, // 첫 줄을 변수명으로 인식
+            skipEmptyLines: true, // 빈 줄 무시
+            complete: function(results) {
+                const rows = results.data;
+                const events = [];
+
+                rows.forEach(row => {
+                    // 엑셀의 컬럼명(start_time 등)을 여기서 연결합니다.
+                    const startDate = parseDate(row.start_time);
+                    const endDate = parseDate(row.end_time);
+
+                    if (!startDate) return; // 시작 날짜 없으면 건너뜀
+
+                    // 라벨 정리 (Saison -> Season 변환 등)
+                    // 엑셀의 'Game_of_ThronesLabel' 컬럼을 사용
+                    let headlineText = row.Game_of_ThronesLabel || "Unknown Season";
+                    
+                    // 제목 포맷팅 (쉼표 기준으로 깔끔하게)
+                    // 예: "Game of Thrones, season 1" -> "Season 1" (원한다면)
+                    // 여기서는 그대로 두되 영문 인터페이스 유지
+
+                    const event = {
+                        start_date: startDate,
+                        text: {
+                            headline: headlineText,
+                            text: `Aired: ${row.start_time.split('T')[0]} ~ ${row.end_time ? row.end_time.split('T')[0] : ''}`
+                        }
+                    };
+
+                    if (endDate) {
+                        event.end_date = endDate;
+                    }
+
+                    // 이미지 연결 (엑셀의 'image' 컬럼 사용)
+                    if (row.image && row.image.startsWith('http')) {
+                        event.media = {
+                            url: row.image,
+                            caption: headlineText
+                        };
+                        // 하단 네모칸(마커) 이미지
+                        event.thumbnail = row.image;
+                    }
+
+                    events.push(event);
+                });
+
+                // 3. 타임라인 렌더링
+                if (events.length > 0) {
+                    new TL.Timeline('timeline-embed', { events: events }, {
+                        language: 'en', // 영어 인터페이스
+                        timenav_position: 'bottom',
+                        timenav_height_percentage: 40
+                    });
+                } else {
+                    document.getElementById('timeline-embed').innerHTML = "<p style='text-align:center; padding:20px;'>No data found. Check the CSV format.</p>";
+                }
+            }
+        });
+    </script>
+</body>
+</html>

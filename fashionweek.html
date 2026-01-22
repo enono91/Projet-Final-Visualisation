@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>GoT Costumes - Slit-Scan Viz</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: 'Cinzel', serif; /* Rappel du style GoT */
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Empêche le scroll global */
+        }
+
+        header {
+            position: absolute;
+            top: 30px;
+            left: 50px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 24px;
+            margin: 0;
+            color: #d4af37;
+        }
+
+        #chart {
+            display: flex;
+            width: 100vw;
+            height: 100vh; /* Prend toute la hauteur de l'écran */
+            background: #000;
+        }
+
+        .slice {
+            position: relative;
+            flex: 1; /* Distribue l'espace équitablement entre les 15 persos */
+            height: 100%;
+            overflow: hidden;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            transition: flex 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: crosshair;
+        }
+
+        .slice img {
+            height: 100%;
+            width: auto;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            filter: grayscale(30%) contrast(1.1);
+            transition: filter 0.5s;
+        }
+
+        /* Quand on survole une tenue, elle prend beaucoup d'espace */
+        .slice:hover {
+            flex: 5; /* Agrandit la bande par rapport aux autres */
+        }
+
+        .slice:hover img {
+            filter: grayscale(0%) contrast(1.2);
+        }
+
+        /* Infos du personnage */
+        .info {
+            position: absolute;
+            bottom: 50px;
+            left: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s 0.2s; /* Petit délai pour l'apparition */
+            pointer-events: none;
+            width: 300px;
+        }
+
+        .slice:hover .info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .name {
+            font-size: 28px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .house {
+            color: #d4af37;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .description {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 13px;
+            background: rgba(0,0,0,0.6);
+            padding: 10px;
+            border-left: 3px solid #d4af37;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>The Wardrobe of Westeros</h1>
+    <p style="font-size: 12px; color: #888;">Explorez les tenues iconiques des Sept Couronnes</p>
+</header>
+
+<div id="chart"></div>
+
+<script>
+    // Liste de 15 personnages (vous pouvez en ajouter/enlever ici)
+    const characters = [
+        { name: "Daenerys", house: "House Targaryen", img: "daenerys.jpg", desc: "Manteau de guerre en laine grise structurée avec une traîne rouge en écailles de dragon et une chaîne d'épaule en argent." },
+        { name: "Misandei", house: "House Targaryen", img: "misandei.jpg", desc: "Armure de cuir des Immaculés." },
+        { name: "Jon Snow", house: "House Stark", img: "jon.jpg", desc: "Armure de cuir et cape en fourrure noire typique de la Garde de Nuit." },
+        { name: "Cersei", house: "House Lannister", img: "cersei.jpg", desc: "Robe d'armure noire symbole de son accession au Trône de Fer." },
+        { name: "Sansa", house: "House Stark", img: "sansa.jpg", desc: "Robe en velours sombre avec des détails de broderie de loup." },
+        { name: "Tyrion", house: "House Lannister", img: "tyrion.jpg", desc: "Costume de la Main du Roi avec le célèbre insigne doré." },
+        { name: "Arya", house: "House Stark", img: "arya.jpg", desc: "Tenue d'assassin de Braavos, pratique et légère." },
+        { name: "Jaime", house: "House Lannister", img: "jaime.jpg", desc: "Armure dorée de la Garde Royale avec des gravures complexes." },
+        { name: "Margary", house: "House Tyrell", img: "margary.jpg", desc: "Robe de soie bleue avec des motifs floraux de Hautjardin." },
+        { name: "Joffrey", house: "House Baratheon", img: "joffrey.jpg", desc: "Tunique de brocart rouge et or, emblème de sa cruauté." },
+        { name: "Tywin", house: "House Lannister", img: "tywin.jpg", desc: "Armure légère typique de la maison des Lannister, avec la broche de la Main du Roi." },
+        { name: "Brienne", house: "House Tarth", img: "brienne.jpg", desc: "Armure complète en acier bleui forgée pour sa protection." },
+        { name: "Theon", house: "House Greyjoy", img: "theon.jpg", desc: "Tenue en cuir vieilli des Îles de Fer, résistante à l'eau." },
+        { name: "Melisandre", house: "The Red God", img: "melissandre.jpg", desc: "Longue robe rouge sang et collier d'ambre mystique." },
+        { name: "Oberyn", house: "House Martell", img: "oberyn.jpg", desc: "Tunique de soie jaune ocre de Dorne, légère et élégante." },
+        { name: "Littlefinger", house: "House Baelish", img: "littlefinger.jpg", desc: "Tunique sombre de courtisan avec la broche du Moqueur." },
+        { name: "Robb", house: "House Stark", img: "robb.jpg", desc: "Armure sombre typique de la Maison Stark." },
+        { name: "Ned", house: "House Stark", img: "ned.jpg", desc: "Armure sombre typique de la Maison Stark et fourrure noire" },
+        { name: "Night King", house: "The Others", img: "roinuit.jpg", desc: "Armure de glace ancienne et textile spectral." }
+    ];
+
+    const chart = d3.select("#chart");
+
+    const slices = chart.selectAll(".slice")
+        .data(characters)
+        .enter()
+        .append("div")
+        .attr("class", "slice");
+
+    slices.append("img")
+        .attr("src", d => d.img);
+
+    const info = slices.append("div")
+        .attr("class", "info");
+
+    info.append("div").attr("class", "house").text(d => d.house);
+    info.append("div").attr("class", "name").text(d => d.name);
+    info.append("div").attr("class", "description").text(d => d.desc);
+</script>
+
+</body>
+</html>

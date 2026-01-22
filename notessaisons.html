@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<!--
+Created using JS Bin
+http://jsbin.com
+
+Copyright (c) 2026 by anonymous (http://jsbin.com/sesuxadele/1/edit)
+
+Released under the MIT license: http://jsbin.mit-license.org
+-->
+<meta name="robots" content="noindex">
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game of Thrones Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h2 { color: #1a1a1a; margin-bottom: 20px; }
+
+        /* 레이아웃: 대시보드 컨테이너 (좌: 차트, 우: 정보카드) */
+        .dashboard-container {
+            display: flex;
+            width: 95%;
+            max-width: 1200px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            flex-wrap: wrap; /* 모바일 대응 */
+        }
+
+        /* 왼쪽: 차트 영역 */
+        .chart-section {
+            flex: 2;
+            padding: 20px;
+            min-width: 300px;
+            border-right: 1px solid #eee;
+        }
+        .chart-box {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        /* 오른쪽: 상세 정보 패널 */
+        .info-panel {
+            flex: 1;
+            padding: 30px;
+            min-width: 250px;
+            background-color: #fafafa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* 포스터 이미지 스타일 */
+        .poster-img {
+            width: 180px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .poster-img:hover { transform: scale(1.05); }
+
+        .season-title { font-size: 24px; font-weight: bold; margin-bottom: 10px; color: #333; }
+        .season-rating { font-size: 18px; color: #e67e22; font-weight: bold; margin-bottom: 20px; }
+
+        /* 베스트 에피소드 리스트 스타일 */
+        .episode-list {
+            list-style: none;
+            padding: 0;
+            width: 100%;
+            text-align: left;
+        }
+        .episode-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .episode-item:hover {
+            background-color: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateX(5px);
+        }
+        .episode-link {
+            text-decoration: none;
+            color: #2d3748;
+            display: block;
+            font-weight: 500;
+        }
+        .episode-score {
+            float: right;
+            font-size: 0.9em;
+            color: #718096;
+        }
+        .instruction { color: #888; font-size: 0.9em; margin-bottom: 10px;}
+
+    </style>
+</head>
+<body>
+
+    <h2>Game of Thrones : Season Ratings & Best Episodes</h2>
+    
+    <div class="dashboard-container">
+        <div class="chart-section">
+            <p class="instruction">Cliquez sur les barres du graphique pour voir les meilleurs épisodes sur la droite.</p>
+            <div class="chart-box">
+                <canvas id="ratingChart"></canvas>
+            </div>
+        </div>
+
+        <div class="info-panel" id="infoPanel">
+            <h3 class="season-title" id="panel-title">Season 1</h3>
+            <div class="season-rating" id="panel-rating">IMDb Rating: 9.0</div>
+            <img src="https://upload.wikimedia.org/wikipedia/en/e/e8/Game_of_Thrones_Season_1.jpg" alt="Poster" class="poster-img" id="panel-img">
+            
+            <div style="width:100%; text-align:left; font-weight:bold; margin-bottom:10px; color:#555;">🏆 Best Episodes</div>
+            <ul class="episode-list" id="panel-episodes">
+                </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 데이터 정의 (시즌별 정보 + 베스트 에피소드 데이터) ---
+        // 실제로는 에피소드 링크를 IMDb 등의 실제 주소로 연결하면 됩니다.
+        const seasonData = [
+            { 
+                label: "Season 1", rating: 9.0, 
+                img: "https://upload.wikimedia.org/wikipedia/en/e/e8/Game_of_Thrones_Season_1.jpg",
+                episodes: [
+                    { title: "Baelor", score: "9.6", url: "#" },
+                    { title: "Fire and Blood", score: "9.5", url: "#" },
+                    { title: "The Wolf and the Lion", score: "9.1", url: "#" }
+                ]
+            },
+            { 
+                label: "Season 2", rating: 9.0, 
+                img: "https://upload.wikimedia.org/wikipedia/en/c/c2/Game_of_Thrones_Season_2.jpg",
+                episodes: [
+                    { title: "Blackwater", score: "9.7", url: "#" },
+                    { title: "Valar Morghulis", score: "9.4", url: "#" },
+                    { title: "The Old Gods and the New", score: "9.1", url: "#" }
+                ]
+            },
+            { 
+                label: "Season 3", rating: 9.3, 
+                img: "https://upload.wikimedia.org/wikipedia/en/1/1d/Game_of_Thrones_Season_3.jpg",
+                episodes: [
+                    { title: "The Rains of Castamere", score: "9.9", url: "#" },
+                    { title: "And Now His Watch Is Ended", score: "9.5", url: "#" },
+                    { title: "Kissed by Fire", score: "9.0", url: "#" }
+                ]
+            },
+            { 
+                label: "Season 4", rating: 9.5, 
+                img: "https://upload.wikimedia.org/wikipedia/en/8/80/Game_of_Thrones_Season_4.jpg",
+                episodes: [
+                    { title: "The Children", score: "9.7", url: "#" },
+                    { title: "The Laws of Gods and Men", score: "9.7", url: "#" },
+                    { title: "The Lion and the Rose", score: "9.7", url: "#" }
+                ]
+            },
+            { 
+                label: "Season 5", rating: 9.6, 
+                img: "https://upload.wikimedia.org/wikipedia/en/5/59/Game_of_Thrones_Season_5.png",
+                episodes: [
+                    { title: "Hardhome", score: "9.8", url: "#" },
+                    { title: "Mother's Mercy", score: "9.1", url: "#" },
+                    { title: "The Dance of Dragons", score: "8.9", url: "#" }
+                ]
+            },
+            { 
+                label: "Season 6", rating: 9.9, 
+                img: "https://upload.wikimedia.org/wikipedia/en/d/d1/Game_of_Thrones_Season_6.jpeg",
+                episodes: [
+                    { title: "Battle of the Bastards", score: "9.9", url: "#" },
+                    { title: "The Winds of Winter", score: "9.9", url: "#" },
+                    { title: "The Door", score: "9.7", url: "#" }
+                ]
+            },
+            { 
+                label: "Season 7", rating: 9.8, 
+                img: "https://upload.wikimedia.org/wikipedia/en/9/92/Game_of_Thrones_Season_7.png",
+                episodes: [
+                    { title: "The Spoils of War", score: "9.7", url: "#" },
+                    { title: "The Dragon and the Wolf", score: "9.4", url: "#" },
+                    { title: "Beyond the Wall", score: "9.0", url: "#" }
+                ]
+            },
+            { 
+                label: "Season 8", rating: 7.5, 
+                img: "https://upload.wikimedia.org/wikipedia/en/e/e0/Game_of_Thrones_Season_8.png",
+                episodes: [
+                    { title: "A Knight of the Seven Kingdoms", score: "7.9", url: "#" },
+                    { title: "Winterfell", score: "7.6", url: "#" },
+                    { title: "The Long Night", score: "7.5", url: "#" }
+                ]
+            }
+        ];
+
+        // --- 2. 이미지 패턴 생성 로직 (이전과 동일) ---
+        async function createPatterns(ctx) {
+            const promises = seasonData.map(data => {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.src = data.img;
+                    img.onload = () => resolve(ctx.createPattern(img, 'repeat'));
+                    img.onerror = () => resolve('rgba(200,200,200,0.5)'); // 실패시 회색
+                });
+            });
+            return Promise.all(promises);
+        }
+
+        // --- 3. 우측 패널 업데이트 함수 ---
+        function updateInfoPanel(index) {
+            const data = seasonData[index];
+            
+            // 제목, 평점, 이미지 변경
+            document.getElementById('panel-title').innerText = data.label;
+            document.getElementById('panel-rating').innerText = `IMDb Rating: ${data.rating}`;
+            document.getElementById('panel-img').src = data.img;
+
+            // 에피소드 리스트 생성
+            const listContainer = document.getElementById('panel-episodes');
+            listContainer.innerHTML = ''; // 기존 내용 지움
+
+            data.episodes.forEach(ep => {
+                const li = document.createElement('li');
+                li.className = 'episode-item';
+                // 클릭 시 해당 링크로 이동 (현재는 #)
+                li.innerHTML = `
+                    <a href="${ep.url}" class="episode-link" target="_blank">
+                        ${ep.title}
+                        <span class="episode-score">★ ${ep.score}</span>
+                    </a>
+                `;
+                listContainer.appendChild(li);
+            });
+        }
+
+        // --- 4. 차트 그리기 ---
+        async function initChart() {
+            const ctx = document.getElementById('ratingChart').getContext('2d');
+            const patterns = await createPatterns(ctx);
+
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: seasonData.map(d => d.label),
+                    datasets: [{
+                        label: 'IMDb Rating',
+                        data: seasonData.map(d => d.rating),
+                        backgroundColor: patterns,
+                        borderColor: '#2c3e50',
+                        borderWidth: 1,
+                        hoverBorderWidth: 3, // 호버시 테두리 강조
+                        hoverBorderColor: '#e74c3c'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    // ✅ [중요] 클릭 이벤트 핸들러
+                    onClick: (event, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            updateInfoPanel(index); // 클릭한 막대의 인덱스로 패널 갱신
+                        }
+                    },
+                    // ✅ [선택] 마우스 올렸을 때(Hover)도 바뀌게 하려면 아래 주석 해제
+                    /*
+                    onHover: (event, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            updateInfoPanel(index);
+                        }
+                    },
+                    */
+                    scales: {
+                        y: { min: 6, max: 10 }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` Rating: ${ctx.raw}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 초기화: 첫 번째 시즌(인덱스 0) 정보 보여주기
+            updateInfoPanel(0);
+        }
+
+        initChart();
+
+    </script>
+</body>
+</html>

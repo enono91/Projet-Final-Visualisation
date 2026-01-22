@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>GoT Viz - Vertical & Pop-up</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #0d1117;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 50px;
+        }
+
+        h1 { font-weight: 200; letter-spacing: 5px; text-transform: uppercase; color: #e1e1e1; }
+
+        #chart-wrapper {
+            display: flex;
+            align-items: flex-end; 
+            gap: 15px;
+            height: 500px;
+            margin-top: 50px;
+            padding: 20px;
+            border-bottom: 2px solid #30363d;
+        }
+
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .bar {
+            width: 65px; /* Légèrement plus large pour mieux voir l'image de base */
+            background-color: #1f6feb;
+            background-size: cover;
+            background-position: center;
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid #30363d;
+            transition: all 0.3s ease;
+        }
+
+        .bar:hover {
+            border-color: #58a6ff;
+            filter: brightness(1.2);
+            transform: scaleX(1.05);
+        }
+
+        .note-label { font-size: 12px; margin-bottom: 8px; color: #f1c40f; font-weight: bold; }
+        .id-label { font-size: 11px; margin-top: 15px; color: #8b949e; font-weight: bold; }
+
+        /* Style de la bulle Popup (Tooltip) */
+        #tooltip {
+            position: absolute;
+            visibility: hidden;
+            background: rgba(22, 27, 34, 0.98);
+            border: 1px solid #58a6ff;
+            padding: 10px;
+            border-radius: 8px;
+            width: 280px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            pointer-events: none;
+            z-index: 100;
+            text-align: center;
+        }
+
+        #tooltip img {
+            width: 100%;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        #tooltip h3 { margin: 5px 0; font-size: 15px; color: #58a6ff; text-transform: uppercase; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <h1>Top 10 Episodes of Game of Thrones</h1>
+    
+    <div id="chart-wrapper"></div>
+
+    <div id="tooltip">
+        <img id="tooltip-img" src="" alt="">
+        <h3 id="tooltip-title"></h3>
+    </div>
+
+    <script>
+        const data = [
+            { id: "S6E9", titre: "Battle of the Bastards", note: 9.9, img: "battleofthebastards.jpg" },
+            { id: "S6E10", titre: "The Winds of Winter", note: 9.9, img: "TheWindsofWinter.jpg" },
+            { id: "S3E9", titre: "The Rains of Castamere", note: 9.9, img: "TheRainsofCastamere.jpg" },
+            { id: "S5E8", titre: "Hardhome", note: 9.8, img: "Hardhome.jpg" },
+            { id: "S7E4", titre: "The Spoils of War", note: 9.7, img: "TheSpoilsofWar.jpg" },
+            { id: "S6E5", titre: "The Door", note: 9.7, img: "TheDoor.jpg" },
+            { id: "S4E6", titre: "Laws of Gods and Men", note: 9.7, img: "TheLawsofGodsandMen.jpg" },
+            { id: "S4E2", titre: "The Lion and the Rose", note: 9.7, img: "TheLionandtheRose.jpg" },
+            { id: "S4E8", titre: "Mountain and Viper", note: 9.7, img: "TheMountainandtheViper.jpg" },
+            { id: "S2E9", titre: "Blackwater", note: 9.7, img: "Blackwater.jpg" }
+        ];
+
+        // Échelle pour la hauteur des barres (de 9.0 à 10.0)
+        const heightScale = d3.scaleLinear()
+            .domain([9.0, 10.0])
+            .range([80, 450]); 
+
+        const container = d3.select("#chart-wrapper");
+        const tooltip = d3.select("#tooltip");
+
+        const bars = container.selectAll(".bar-container")
+            .data(data)
+            .enter()
+            .append("div")
+            .attr("class", "bar-container");
+
+        // Note au dessus de la barre
+        bars.append("div")
+            .attr("class", "note-label")
+            .text(d => d.note);
+
+        // La barre verticale avec image
+        bars.append("div")
+            .attr("class", "bar")
+            .style("height", d => heightScale(d.note) + "px")
+            .style("background-image", d => `url(${d.img})`)
+            .on("mouseover", function(event, d) {
+                d3.select("#tooltip-img").attr("src", d.img);
+                d3.select("#tooltip-title").text(d.titre);
+                tooltip.style("visibility", "visible");
+            })
+            .on("mousemove", function(event) {
+                tooltip.style("top", (event.pageY - 120) + "px")
+                       .style("left", (event.pageX + 25) + "px");
+            })
+            .on("mouseout", function() {
+                tooltip.style("visibility", "hidden");
+            });
+
+        // Code de l'épisode en bas
+        bars.append("div")
+            .attr("class", "id-label")
+            .text(d => d.id);
+
+    </script>
+</body>
+</html>
